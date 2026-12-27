@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studyroom</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sources.css"><script src="config.js"></script><script type="module" src="app.js"></script></head>
+<body><header><strong><svg viewBox="0 0 40 40" width="37"><path fill="#87b7ff" d="M20 9 36 2v26L20 37z"/><path fill="#2563fe" d="M3 6q10 0 16 6v25Q12 31 3 31zm34 3q-10 1-16 7v21q7-6 16-6z"/></svg>Studyroom</strong>
+<button id="room"><i></i><span id="status">Connecting</span><b id="code"></b>⌄</button>
+<button id="invite" class="primary"><span data-icon="add"></span>Invite</button><button id="profile" aria-label="Edit temporary name">…</button></header>
+<main><nav><button id="topic"><span data-icon="book"></span><span id="subject">Profit & Loss</span>⌄</button><button id="create"><span data-icon="plus"></span>New quiz</button></nav>
+<article><div class="hero"><div id="progress"></div><h1 id="question">Joining your study room…</h1><img src="coins.svg" alt=""></div>
+<div id="answers"></div><div id="solution" aria-live="polite"></div>
+<footer><button id="people"></button><span id="votes"></span><button id="mode"><span data-icon="users"></span><span id="rule">Everyone</span>⌄</button><button id="next" class="primary" hidden>Next →</button></footer></article>
+<p id="hint"></p></main>
+<button id="toggle"><span data-icon="chat"></span>Chat <b hidden></b></button>
+<aside hidden><div><strong>Room chat</strong><button id="close" aria-label="Hide chat">×</button></div><small>Messages expire after 1 hour.</small><section></section><form><input required maxlength="500" placeholder="Message the room" aria-label="Message"><button class="primary" aria-label="Send">↑</button></form></aside>
+<dialog id="modal"><button id="dismiss" aria-label="Close">×</button><h2></h2><div id="content"></div></dialog><output hidden role="status"></output></body></html>

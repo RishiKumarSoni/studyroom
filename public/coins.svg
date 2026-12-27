@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 270 200">
+<defs>
+<linearGradient id="edge"><stop stop-color="#497ff6"/><stop offset=".25" stop-color="#96ceff"/><stop offset=".6" stop-color="#397aff"/><stop offset="1" stop-color="#184cdd"/></linearGradient>
+<linearGradient id="top" x2="0.7" y2="1"><stop stop-color="#e7faff"/><stop offset="1" stop-color="#6baaff"/></linearGradient>
+<linearGradient id="face" x2="0.4" y2="1"><stop stop-color="#78d2ff"/><stop offset="1" stop-color="#1e55fb"/></linearGradient>
+<radialGradient id="s"><stop stop-color="#679aff" stop-opacity=".45"/><stop offset="1" stop-color="#74b4ff" stop-opacity="0"/></radialGradient>
+<g id="coin"><path fill="url(#edge)" stroke="#4783f9" d="M0 0v11a46 17 0 0 0 92 0V0Z"/><ellipse cx="46" rx="46" ry="17" fill="url(#top)" stroke="#ecfbff"/><ellipse cx="46" rx="36" ry="12" stroke="#689dfc" fill="none"/></g>
+<path id="spark" d="M0-12Q1-1 10 0 1 1 0 12-1 1-10 0-1-1 0-12" fill="#5c99ff"/>
+</defs>
+<ellipse cx="138" cy="159" rx="129" ry="38" fill="url(#s)"/>
+<use xlink:href="#coin" x="122" y="119"/><use xlink:href="#coin" x="122" y="106"/><use xlink:href="#coin" x="122" y="93"/><use xlink:href="#coin" x="122" y="80"/><use xlink:href="#coin" x="122" y="67"/>
+<use xlink:href="#coin" x="47" y="143"/><use xlink:href="#coin" x="47" y="130"/><use xlink:href="#coin" x="47" y="117"/>
+<g transform="translate(107 75) rotate(-22) scale(.88 1)"><circle cx="8" r="50" fill="url(#edge)"/><circle r="50" fill="url(#top)" stroke="white"/><circle r="43" fill="url(#face)" stroke="#4480fb" stroke-width="2"/><path d="M-17 19 17-19" stroke="white" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="white" stroke-width="6"><circle cx="-14" cy="-14" r="7"/><circle cx="14" cy="14" r="7"/></g></g>
+<use xlink:href="#spark" x="43" y="74"/><use xlink:href="#spark" x="191" y="27"/><use xlink:href="#spark" x="227" y="145"/></svg>

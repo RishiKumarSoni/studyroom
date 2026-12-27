@@ -1,0 +1,26 @@
+dialog.study-sources {
+  box-sizing:border-box; width:min(480px,94vw); max-height:92dvh; margin:auto; padding:clamp(16px,4vw,28px);
+  border:none; border-radius:24px; background:white; color:#17233b; box-shadow:0 24px 90px #1b355636;
+  font:15px/1.45 system-ui,sans-serif; text-align:left; overflow:auto; overscroll-behavior:contain;
+}
+.study-sources::backdrop {background:#101e3645;backdrop-filter:blur(6px)}
+.study-sources * {box-sizing:border-box;min-width:0}
+.study-sources [hidden] {display:none!important}
+.study-sources :is(.src-head,.src-tabs,.src-range,.src-choice,.src-consent) {display:flex;align-items:center;gap:10px}
+.study-sources .src-head {justify-content:space-between}
+.study-sources h2 {margin:0;letter-spacing:-.04em;font-size:24px}
+.study-sources button {font:inherit;font-weight:550;border:0;padding:9px 12px;border-radius:11px;cursor:pointer;background:transparent;color:inherit}
+.study-sources .src-head button {font-size:24px;border-radius:50%;padding:0;width:36px;height:36px;background:#f3f5f9;display:grid;place-items:center}
+.study-sources .src-tabs {background:#f0f3f8;padding:4px;border-radius:14px;margin:20px 0;gap:2px}
+.study-sources .src-tabs button {flex:1;padding:8px 3px;justify-content:center;font-size:14px}
+.study-sources [aria-pressed=true] {background:white;box-shadow:0 2px 5px #14305714;color:#1857dd}
+.study-sources form,.study-sources fieldset,.study-sources #src-upload,.study-sources #src-pages {display:grid;gap:14px;border:0;padding:0;margin:0}
+.study-sources label {display:grid;gap:6px;font-weight:550;font-size:14px;flex:1}
+.study-sources :is(input,select,textarea) {border:1px solid #dce2ed;border-radius:11px;background:#fbfcff;color:inherit;padding:11px;width:100%;font:400 16px/1.35 system-ui,sans-serif}
+.study-sources textarea {resize:vertical}
+.study-sources :is([type=checkbox],[type=radio]) {width:19px;height:19px;margin:0;flex:none;accent-color:#2563fe}
+.study-sources p,.study-sources .src-consent {margin:0;font-size:14px;line-height:1.55;color:#58657c;font-weight:400;overflow-wrap:anywhere}
+.study-sources p:empty {display:none}
+.study-sources button[type=submit] {width:100%;padding:13px;color:white;background:#2563fe;justify-content:center}
+.study-sources :focus-visible {outline:3px solid #83b4ff;outline-offset:1px}
+.study-sources button:disabled {opacity:.6;cursor:wait}
