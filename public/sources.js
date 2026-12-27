@@ -149,6 +149,13 @@ export function openSources(onQuestions, api) {
   const status = $('[role=status]'), library = $('#src-library'), chapter = $('#src-chapter')
   const file = $('input[type=file]'), consent = $('input[type=checkbox]'), submit = $('button[type=submit]')
   const [start,end] = all('input[type=number]')
+  if (window.PEER_MODE) {
+    $('input[type=password]').parentElement.hidden = true
+    consent.parentElement.hidden = true
+    const note = document.createElement('p')
+    note.innerHTML = 'Your file stays on this device. Quiz questions are shared with the room. Repository editors can <a target="_blank" rel="noopener" href="https://github.com/RishiKumarSoni/studyroom/upload/main/public/pdfs">add a PDF to the public GitHub library</a>. Only publish files you have permission to share.'
+    $('#src-upload').append(note)
+  }
   Object.keys(topics).forEach(t => $('#src-topic').add(new Option(t,t)))
   let mode = 0, doc, book, ranges, loading, revision = 0, sending = false
   $('.src-head button').onclick = () => dialog.close()
@@ -235,7 +242,7 @@ export function openSources(onQuestions, api) {
       }
       if (mode === 2) {
         if (!doc) throw Error('Choose a PDF and wait for the page range to appear.')
-        if (!library.value && !consent.checked) throw Error('Confirm you have permission to share this PDF.')
+        if (!window.PEER_MODE && !library.value && !consent.checked) throw Error('Confirm you have permission to share this PDF.')
         const a = Number(start.value), b = Number(end.value)
         if (a > b || b-a >= 100) throw Error('Choose 1–100 consecutive pages.')
         const pages = []
@@ -248,7 +255,7 @@ export function openSources(onQuestions, api) {
         }
         const title = ranges[chapter.value]?.title || book.name.replace(/\.pdf$/i,'') + ' · pp. ' + a + '–' + b
         quiz = makeCloze(pages,title.slice(0,120),count)
-        if (!library.value) {
+        if (!window.PEER_MODE && !library.value) {
           status.textContent = 'Saving PDF…'
           const data = await new Promise((resolve,reject) => {
             const reader = new FileReader()

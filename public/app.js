@@ -1,4 +1,5 @@
 import {openSources} from './sources.js'
+import deck from './deck.mjs'
 const $ = selector => document.querySelector(selector)
 const icons = {
   add:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 7v6m-3-3h6',
@@ -161,4 +162,12 @@ $('aside form').onsubmit=async e=>{
   input.value=''
   try{await send('chat',{text})}catch(err){input.value=text;toast(err.message)}
 }
+$('#question').textContent=deck[0].question
+$('#progress').textContent='Connecting to the room…'
+deck[0].options.forEach((value,index)=>{
+  const b=el('button','',$('#answers'))
+  b.disabled=true
+  el('b','ABCD'[index],b)
+  el('span',value,b)
+})
 poll()
