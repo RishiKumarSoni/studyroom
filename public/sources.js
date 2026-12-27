@@ -159,7 +159,9 @@ export function openSources(onQuestions, api) {
   Object.keys(topics).forEach(t => $('#src-topic').add(new Option(t,t)))
   let mode = 0, doc, book, ranges, loading, revision = 0, sending = false
   $('.src-head button').onclick = () => dialog.close()
-  dialog.onclose = () => { revision++; doc?.destroy(); dialog.remove() }
+  const tasks = new WeakMap()
+  const release = pdf => tasks.get(pdf)?.destroy()
+  dialog.onclose = () => { revision++; release(doc); dialog.remove() }
   all('.src-tabs button').forEach((btn,i) => btn.onclick = () => {
     if (sending) return
     mode = i
@@ -181,7 +183,7 @@ export function openSources(onQuestions, api) {
   start.oninput = end.oninput = () => { chapter.value = '' }
   library.onchange = file.onchange = async () => {
     const version = ++revision
-    doc?.destroy()
+    release(doc)
     doc = null
     start.value = end.value = 1
     $('#src-pages').hidden = true
@@ -206,9 +208,11 @@ export function openSources(onQuestions, api) {
       const pdf = await import(base + 'pdf.min.mjs')
       if (version !== revision) return
       pdf.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs'
-      next = await pdf.getDocument({data:await book.arrayBuffer(), isEvalSupported:false}).promise
+      const task = pdf.getDocument({data:await book.arrayBuffer(), isEvalSupported:false})
+      next = await task.promise
+      tasks.set(next,task)
       const outline = await chapters(next)
-      if (version !== revision) return next.destroy()
+      if (version !== revision) return release(next)
       doc = next
       ranges = outline
       chapter.length = 1
@@ -218,7 +222,7 @@ export function openSources(onQuestions, api) {
       $('#src-pages').hidden = false
       if (mode === 2) status.textContent = doc.numPages + ' pages' + (ranges.length ? '' : ' · No bookmarks, choose a page range.')
     } catch (error) {
-      next?.destroy()
+      release(next)
       if (version === revision && mode === 2) status.textContent = error.message
     }
   }
