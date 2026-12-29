@@ -18,7 +18,7 @@ function validateDeck(questions) {
       Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, 'Check the four options and answer.')
     const options = q.options.map(value => clean(value, 500))
     requireValue(new Set(options).size === 4, 'Use four distinct options.')
-    return { topic: clean(q.topic || 'Custom', 120), question: clean(q.question, 2000),
+    return { ...(q.lesson ? {lesson:clean(q.lesson,2000)} : {}), topic: clean(q.topic || 'Custom', 120), question: clean(q.question, 2000),
       options, answer: q.answer, explanation: q.explanation ? clean(q.explanation, 2000) : '' }
   })
 }
@@ -45,7 +45,7 @@ function snapshot(state, active) {
   const revealed = state.counts !== null
   return {
     round: state.round, position: state.index + 1, total: state.deck.length, mode: state.mode,
-    question: { topic, question, options, ...(revealed && { answer, explanation }) },
+    question: { topic, question, options, lesson:state.deck[state.index].lesson, ...(revealed && { answer, explanation }) },
     revealed, counts: state.counts,
     players: active.map(({ id, name, vote }) => ({ id, name, voted: vote !== null }))
   }

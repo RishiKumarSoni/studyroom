@@ -16,3 +16,9 @@ Run `npm start` with Node 22 or later and visit http://localhost:3000. Run `npm 
 
 For persistent uploads directly from the form, aggregate results in GitHub, or server-hosted rooms, see [server setup](GITHUB.md). The shared session logic lives in public/sessions.js. The transport is separate so future voice or video features can be added independently.
 
+
+## NCERT and AI study tools
+
+Use **NCERT** to select an English-medium class, volume and chapter. The catalogue covers 285 PDFs across 30 volumes, Classes 6–12. Read on NCERT or select a saved chapter file to practise from it. Eight Class 10 chapters also include ready-made quizzes. The PDFs themselves stay outside Git.
+
+For any text-based subject, choose **New quiz → PDF → Prepare AI lesson & quiz**. See [FreeAI workflow and configuration](TUTOR.md) for the public copy-and-paste flow and optional server API.

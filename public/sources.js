@@ -1,3 +1,4 @@
+import {tutorPrompt,reviewTutor} from './tutor.js'
 const random = n => Math.floor(Math.random() * n)
 const pick = arr => arr[random(arr.length)]
 function shuffle(arr) {
@@ -109,7 +110,8 @@ async function chapters(doc) {
   }))
 }
 
-export function openSources(onQuestions, api) {
+export function openSources(onQuestions, api, localChapter) {
+  const privatePdf=Boolean(localChapter || window.PEER_MODE)
   const dialog = document.createElement('dialog')
   dialog.className = 'study-sources'
   dialog.setAttribute('aria-labelledby','source-heading')
@@ -136,7 +138,9 @@ export function openSources(onQuestions, api) {
         <div id="src-pages" hidden>
           <label>Chapter<select id="src-chapter"><option value="">Custom page range</option></select></label>
           <div class="src-range"><label>First page<input type="number" value="1" required min="1"></label><label>Last page<input type="number" value="1" required min="1"></label></div>
-          <p>Fill in the missing word from the selected pages. Text-based PDFs only, up to 100 pages at once.</p>
+          <label>What would you like to learn?<textarea id="goal" rows="2" maxlength="1000" placeholder="Teach me chapter 1, then quiz me on its main ideas."></textarea></label>
+          <button id="src-ai" type="button">Prepare AI lesson &amp; quiz</button>
+          <p>Check the page range first. For a local missing-word quiz, use Start quiz below. Text PDFs only, up to 100 pages.</p>
         </div>
       </fieldset>
       <label id="src-length">Questions<select><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
@@ -149,7 +153,7 @@ export function openSources(onQuestions, api) {
   const status = $('[role=status]'), library = $('#src-library'), chapter = $('#src-chapter')
   const file = $('input[type=file]'), consent = $('input[type=checkbox]'), submit = $('button[type=submit]')
   const [start,end] = all('input[type=number]')
-  if (window.PEER_MODE) {
+  if (privatePdf) {
     $('input[type=password]').parentElement.hidden = true
     consent.parentElement.hidden = true
     const note = document.createElement('p')
@@ -170,7 +174,7 @@ export function openSources(onQuestions, api) {
     all('.src-tabs button').forEach((el,j) => el.setAttribute('aria-pressed',String(i === j)))
     $('#src-length').hidden = i === 1
     submit.textContent = i === 1 ? 'Start question' : 'Start quiz'
-    if (i === 2 && !loading) {
+    if (i === 2 && !loading && !localChapter) {
       loading = api('/api/pdfs',{}).then(items => {
         items.forEach(item => library.add(new Option(item.name,item.url)))
       }).catch(error => { loading = null; if (mode === 2) status.textContent = error.message })
@@ -181,6 +185,37 @@ export function openSources(onQuestions, api) {
     if (selected) { start.value = selected.start; end.value = selected.end }
   }
   start.oninput = end.oninput = () => { chapter.value = '' }
+  $('#goal').oninput=()=>{
+    const match=$('#goal').value.match(/\b(?:chapter|ch\.?)\s*(\d+)\b/i)
+    if(!match)return
+    const index=ranges.findIndex(c=>Number(c.title.match(/^(?:chapter\s*)?(\d+)\b/i)?.[1])===Number(match[1]))
+    if(index<0){
+      status.textContent='No matching bookmark. Set the first and last pages manually.'
+      return
+    }
+    chapter.value=String(index)
+    chapter.onchange()
+    status.textContent='Selected '+ranges[index].title+'. Check pages '+start.value+'–'+end.value+'.'
+  }
+  $('#src-ai').onclick=async e=>{
+    const button=e.currentTarget,version=revision
+    button.disabled=true
+    try{
+      const a=Number(start.value),b=Number(end.value)
+      if(!doc||!start.checkValidity()||!end.checkValidity()||a>b||b-a>=100)throw Error('Choose 1–100 consecutive pages.')
+      const pages=[]
+      for(let i=a;i<=b;i++){
+        const page=await doc.getPage(i)
+        const {items}=await page.getTextContent()
+        pages.push([i,items.map(item=>item.str).join(' ')])
+        page.cleanup()
+      }
+      if(version!==revision||!dialog.open)return
+      const prompt=tutorPrompt($('#goal').value||'Explain the selected pages, then quiz me.',pages,Number($('#src-length select').value))
+      reviewTutor(prompt,api,async questions=>{await onQuestions(questions);dialog.close()})
+    }catch(error){status.textContent=error.message}
+    finally{button.disabled=false}
+  }
   library.onchange = file.onchange = async () => {
     const version = ++revision
     release(doc)
@@ -190,7 +225,7 @@ export function openSources(onQuestions, api) {
     $('#src-upload').hidden = !!library.value
     consent.checked = false
     status.textContent = ''
-    const upload = file.files[0]
+    const upload = localChapter?.file || file.files[0]
     if (!library.value && !upload) return
     status.textContent = 'Reading PDF…'
     let next
@@ -203,7 +238,7 @@ export function openSources(onQuestions, api) {
         book = new File([blob], library.selectedOptions[0].text)
       } else book = upload
       if (version !== revision) return
-      if (book.size > 10485760) throw Error('Select a PDF smaller than 10 MB.')
+      if (!localChapter && book.size > 10485760) throw Error('Select a PDF smaller than 10 MB.')
       const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/'
       const pdf = await import(base + 'pdf.min.mjs')
       if (version !== revision) return
@@ -246,7 +281,7 @@ export function openSources(onQuestions, api) {
       }
       if (mode === 2) {
         if (!doc) throw Error('Choose a PDF and wait for the page range to appear.')
-        if (!window.PEER_MODE && !library.value && !consent.checked) throw Error('Confirm you have permission to share this PDF.')
+        if (!privatePdf && !library.value && !consent.checked) throw Error('Confirm you have permission to share this PDF.')
         const a = Number(start.value), b = Number(end.value)
         if (a > b || b-a >= 100) throw Error('Choose 1–100 consecutive pages.')
         const pages = []
@@ -257,9 +292,9 @@ export function openSources(onQuestions, api) {
           pages.push([i,items.map(item => item.str).join(' ')])
           page.cleanup()
         }
-        const title = ranges[chapter.value]?.title || book.name.replace(/\.pdf$/i,'') + ' · pp. ' + a + '–' + b
+        const title = localChapter?.title || ranges[chapter.value]?.title || book.name.replace(/\.pdf$/i,'') + ' · pp. ' + a + '–' + b
         quiz = makeCloze(pages,title.slice(0,120),count)
-        if (!window.PEER_MODE && !library.value) {
+        if (!privatePdf && !library.value) {
           status.textContent = 'Saving PDF…'
           const data = await new Promise((resolve,reject) => {
             const reader = new FileReader()
@@ -283,5 +318,12 @@ export function openSources(onQuestions, api) {
     }
   }
   dialog.showModal()
+  if (localChapter) {
+    $('.src-tabs button:last-child').click()
+    $('.src-tabs').hidden = true
+    $('#source-heading').textContent = localChapter.title
+    library.parentElement.hidden = true
+    $('#src-upload').style.display = 'none'
+    file.onchange()
+  }
 }
-

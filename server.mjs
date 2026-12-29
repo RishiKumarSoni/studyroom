@@ -1,3 +1,4 @@
+import {freeLesson} from './tutor.mjs'
 import { createServer } from 'node:http'
 
 import { readFile } from 'node:fs/promises'
@@ -65,6 +66,7 @@ export function buildServer() {
       const body = await readJSON(req, path === '/api/pdf' ? 15 * 1024 ** 2 : 1024 ** 2)
       let result
       if (path === '/api/room') result = sessions.handle(body)
+      else if (path === '/api/tutor') result = await freeLesson(body)
       else if (path === '/api/pdf') result = await uploadPDF(body)
       else if (path === '/api/pdfs') result = await listPDFs()
       else requireValue(false, 'Unknown endpoint.', 404)

@@ -1,6 +1,6 @@
 import {openSources} from './sources.js'
 import deck from './deck.mjs'
-import {books,practice} from './ncert.js'
+import {openLibrary} from './library.js'
 const $ = selector => document.querySelector(selector)
 const icons = {
   add:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 7v6m-3-3h6',
@@ -74,6 +74,19 @@ function render(data){
   $('#profile').title=me.name+' · Edit name'
   $('#subject').textContent=q.topic
   $('#question').textContent=q.question
+  let lesson=$('#lesson')
+  if(!lesson){
+    lesson=document.createElement('details')
+    lesson.id='lesson'
+    el('summary','Study notes',lesson)
+    el('p','',lesson)
+    $('article').prepend(lesson)
+  }
+  lesson.hidden=!q.lesson
+  if(previous?.round!==data.round){
+    $('#lesson p').textContent=q.lesson||''
+    lesson.open=Boolean(q.lesson && data.position===1)
+  }
   $('#progress').textContent='Question '+data.position+' of '+data.total
   const progress=el('progress','',$('#progress'))
   progress.max=data.total
@@ -124,45 +137,7 @@ $('#dismiss').onclick=()=>modal.close()
 const library=el('button','NCERT',$('nav'))
 library.id='ncert'
 $('#create').before(library)
-library.onclick=()=>{
-  show('NCERT library',`<small>Class 10 · English medium</small>
-    <select id="book" aria-label="Textbook"></select>
-    <select id="chapter" aria-label="Chapter"></select>
-    <div id="concept"></div>
-    <a id="read" target="_blank" rel="noopener">Read chapter on NCERT ↗</a>
-    <button class="primary" id="practice">Start 4 practice questions</button>
-    <small id="author">Original Studyroom questions with explanations.</small>
-    <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">Browse all NCERT textbooks ↗</a>`)
-  const book=$('#book'),chapter=$('#chapter')
-  const current=()=>books[book.value][chapter.selectedIndex]
-  const topic=state?.question.topic
-  for(const [name,chapters] of Object.entries(books)){
-    book.add(new Option(name,name,false,chapters.some(c=>c[1]===topic)))
-  }
-  chapter.onchange=()=>{
-    const [id,,concept]=current()
-    $('#concept').textContent=concept
-    $('#read').href='https://ncert.nic.in/textbook/pdf/'+id+'.pdf'
-  }
-  book.onchange=()=>{
-    chapter.replaceChildren()
-    for(const [id,title] of books[book.value]){
-      chapter.add(new Option(Number(id.slice(-2))+'. '+title,id,false,title===topic))
-    }
-    chapter.onchange()
-  }
-  book.onchange()
-  if(!host()){
-    $('#practice').hidden=true
-    $('#author').textContent='The host can start a four-question quiz for the room.'
-  }
-  $('#practice').onclick=async e=>{
-    const button=e.currentTarget
-    button.disabled=true
-    try{await send('start',{questions:practice(current())});modal.close()}
-    catch(error){$('#author').textContent=error.message;button.disabled=false}
-  }
-}
+library.onclick=()=>openLibrary(show,state?.question.topic,host(),questions=>send('start',{questions}),api)
 $('#profile').onclick=()=>{
   if(!state)return
   show('Your display name','<form><input required maxlength="28" aria-label="Display name"><button>Save name</button></form>')

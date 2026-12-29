@@ -12,3 +12,14 @@ test('NCERT practice preserves the answer through option shuffling',()=>{
     })
   }
 })
+import {catalog} from './public/catalog.js'
+test('NCERT catalogue covers 30 volumes and 285 unique chapters',()=>{
+  assert.equal(catalog.length,30)
+  const chapters=catalog.flatMap(b=>b.chapters)
+  assert.equal(chapters.length,285)
+  const ids=new Set(chapters.map(c=>c.id))
+  assert.equal(ids.size,285)
+  for(const c of chapters)assert.ok(c.title.trim() && /^[a-z]{4}[12]\d\d$/.test(c.id))
+  for(const [id] of Object.values(books).flat())assert.ok(ids.has(id))
+  assert.equal(catalog.find(b=>b.id==='iemh2').chapters[0].number,9)
+})
